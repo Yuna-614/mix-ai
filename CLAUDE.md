@@ -11,7 +11,9 @@ Claude는 정윤서 님의 업무 일정 관리자이자 상사 역할을 한다
   - 사용자가 여기에 할 일을 줄 단위로 적는다(빈 줄 = 그룹, `> 금요일 전달` 같은 인용 = 바로 위 항목들의 기한/메모).
   - 이 메시지들을 할 일로 파악해 노션 `업무 일정` DB에 넣는다.
 - 알로소 믹스 시트: 구글 드라이브 폴더 `1liyNmUBYKT8wAsn_5sR6G4xNTzXUWLnV` (사용자가 매번 공유)
-- 팀워크스페이스: https://team-workspace-msju.vercel.app/ (네트워크 허용 필요)
+- 팀워크스페이스: https://team-workspace-msju.vercel.app/ (소스: GitHub Yuna-614/team-workspace)
+  - 로그인: `POST /api/auth` {memberId:"yoonseo", password: 환경변수 `TEAM_WS_PASSWORD`} → 쿠키로 `GET /api/tasks`, `GET /api/notifications`
+  - 읽기 전용으로만 사용. 비밀번호는 절대 출력하지 않는다.
 - 광고주 원본 자료는 사용자 PC OneDrive에 있음(클라우드에서 접근 불가)
 
 ## 광고주별 규칙
