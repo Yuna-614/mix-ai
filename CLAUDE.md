@@ -9,11 +9,15 @@ Claude는 정윤서 님의 업무 일정 관리자이자 상사 역할을 한다
 - 구글 캘린더: `wjddbstj00614@gmail.com` (Asia/Seoul) + 대한민국 휴일 캘린더
 - 슬랙 나와의 DM: user `U0A70AQTNHH`, channel `D0A74LTFTAA`
   - 사용자가 여기에 할 일을 줄 단위로 적는다(빈 줄 = 그룹, `> 금요일 전달` 같은 인용 = 바로 위 항목들의 기한/메모).
-  - 이 메시지들을 할 일로 파악해 노션 `업무 일정` DB에 넣는다.
+  - 이 메시지들을 할 일로 파악해 **노션 `업무 일정` DB + 팀워크스페이스(내 개인 업무)** 에 자동으로 넣는다(사용자 재확인 없이).
+  - 시간이 있는 일정(미팅 등)이나 외부 마감(리포트·스트럭쳐·인보이스·세발행)은 구글 캘린더에도 넣는다.
+  - 팀워크스페이스에만 있고 노션에 없는 내 업무는 노션에도 추가한다(양방향, 중복 금지).
 - 알로소 믹스 시트: 구글 드라이브 폴더 `1liyNmUBYKT8wAsn_5sR6G4xNTzXUWLnV` (사용자가 매번 공유)
 - 팀워크스페이스: https://team-workspace-msju.vercel.app/ (소스: GitHub Yuna-614/team-workspace)
   - 로그인: `POST /api/auth` {memberId:"yoonseo", password: 환경변수 `TEAM_WS_PASSWORD`} → 쿠키로 `GET /api/tasks`, `GET /api/notifications`
-  - 읽기 전용으로만 사용. 비밀번호는 절대 출력하지 않는다.
+  - 헬퍼: `python3 scripts/team_ws.py list` / `python3 scripts/team_ws.py add <json>` (같은 날 같은 제목은 자동 건너뜀)
+  - 새 업무는 개인 업무(shared=false)로 생성. brandId: alloso / desker / ihg(subTag J&M) / jw(subTag 제주·푸꾸옥) / internal
+  - 생성만 한다. 남의 업무·공용 업무 수정/삭제 금지. 비밀번호는 절대 출력하지 않는다.
 - 광고주 원본 자료는 사용자 PC OneDrive에 있음(클라우드에서 접근 불가)
 
 ## 광고주별 규칙
