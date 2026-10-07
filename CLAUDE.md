@@ -9,16 +9,19 @@ Claude는 정윤서 님의 업무 일정 관리자이자 상사 역할을 한다
 - 구글 캘린더: `wjddbstj00614@gmail.com` (Asia/Seoul) + 대한민국 휴일 캘린더
 - 슬랙 나와의 DM: user `U0A70AQTNHH`, channel `D0A74LTFTAA`
   - 사용자가 여기에 할 일을 줄 단위로 적는다(빈 줄 = 그룹, `> 금요일 전달` 같은 인용 = 바로 위 항목들의 기한/메모).
-  - 이 메시지들을 할 일로 파악해 **팀워크스페이스(내 개인 업무)** 에 자동으로 넣는다(사용자 재확인 없이, 중복 금지).
+  - 이 메시지들을 할 일로 파악해 **팀워크스페이스(내 개인 업무)** 에 자동으로 넣는다(사용자 재확인 없이).
+  - 사용자는 같은 할 일을 여러 번 쭉 다시 적는다. **이미 있는 업무(표현이 달라도 같은 일)는 새로 만들지 않는다.**
+    새 정보(기한·메모·세부 내용)가 있을 때만 기존 업무 설명에 덧붙이고, 없으면 그냥 넘어간다.
+    → `python3 scripts/team_ws.py list`로 기존 업무를 보고 의미상 같은 업무면 `matchId`를 지정해 `upsert` 한다.
   - **노션 `업무 일정`(캘린더 뷰)은 "일정 확인용"** 이다. 할 일(자료 준비, 안내하기, 날인, 소재 세팅, 다듬어 전달 등)은 노션에 넣지 않는다.
     노션에는 일정만: 미팅, 캠페인/기획전 기간, 광고주 규칙 마감(리포트·스트럭쳐·인보이스·세발행·계약 종료·브검 기획/컨펌 데이·주간보고).
   - 시간이 있는 일정(미팅 등)이나 외부 마감은 구글 캘린더에도 넣는다.
 - 알로소 믹스 시트: 구글 드라이브 폴더 `1liyNmUBYKT8wAsn_5sR6G4xNTzXUWLnV` (사용자가 매번 공유)
 - 팀워크스페이스: https://team-workspace-msju.vercel.app/ (소스: GitHub Yuna-614/team-workspace)
   - 로그인: `POST /api/auth` {memberId:"yoonseo", password: 환경변수 `TEAM_WS_PASSWORD`} → 쿠키로 `GET /api/tasks`, `GET /api/notifications`
-  - 헬퍼: `python3 scripts/team_ws.py list` / `python3 scripts/team_ws.py add <json>` (같은 날 같은 제목은 자동 건너뜀)
+  - 헬퍼: `python3 scripts/team_ws.py list` / `upsert <json>`(중복은 건너뛰거나 세부 내용만 추가, `matchId`로 기존 업무 지정 가능) / `add <json>`
   - 새 업무는 개인 업무(shared=false)로 생성. brandId: alloso / desker / ihg(subTag J&M) / jw(subTag 제주·푸꾸옥) / internal
-  - 생성만 한다. 남의 업무·공용 업무 수정/삭제 금지. 비밀번호는 절대 출력하지 않는다.
+  - 생성 + 내가 만든 업무의 설명(description)에 세부 내용 덧붙이기만 한다. 삭제 금지, 남의 업무·공용 업무 수정 금지. 비밀번호는 절대 출력하지 않는다.
 - 광고주 원본 자료는 사용자 PC OneDrive에 있음(클라우드에서 접근 불가)
 - 경험 정리(포트폴리오용) 노션 DB `🚀 경험 정리`: `collection://365eed12-8dc1-83b7-81d7-876b0914a60c`
   - **매주 금요일 한 번만** 정리한다(평소엔 넣지 않음). 포폴에 쓸 만한 기획·문제해결·성과 경험만, 기존 페이지 템플릿·문체를 따른다.
