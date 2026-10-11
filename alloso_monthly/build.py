@@ -146,9 +146,15 @@ def do_yoy(s, ctx, yoy):
         note(f"[YoY] {ly} 데이터가 RAW에 없어 전년 행/전년비교 행을 비워둠 → yoy.json 으로 넣거나 직접 입력")
 
 
-def do_target(s, ctx):
+def do_target(s, ctx, ytd=None):
     t = tables(s)[0]
     d = ctx.bm(ctx.cur_lbl)
+    if ytd:
+        y = D.add(ytd)
+        for r, name in {1: "CTR", 2: "CPC", 3: "CPM", 4: "CPV", 5: "ROAS"}.items():
+            cell = t.cell(r, 2)
+            v = M(y, name)
+            set_cell(cell, f"{v * 100:.2f}%" if name == "ROAS" else fmt_value(v, R(name), cell.text))
     set_cell(t.cell(0, 3), f"{ctx.cur_lbl} 달성")
     rows = {1: "CTR", 2: "CPC", 3: "CPM", 4: "CPV", 5: "ROAS"}
     for r, name in rows.items():
@@ -158,7 +164,8 @@ def do_target(s, ctx):
             set_cell(cell, f"{v * 100:.2f}%")
         else:
             set_cell(cell, fmt_value(v, R(name), cell.text))
-    note("[BM 목표] '26년 달성'(연간 누적) 열은 1~5월 RAW가 없어 갱신하지 않음 → 누적값 직접 입력 필요")
+    if not ytd:
+        note("[BM 목표] '26년 달성'(연간 누적) 열은 1~5월 RAW가 없어 갱신하지 않음 → yoy.json 의 bm_ytd 로 입력")
 
 
 BM_GROUPS = OrderedDict([
@@ -548,6 +555,45 @@ def apply_texts(slide, spec):
             set_paragraph_text(p, txt)
 
 
+# ================================================================ exhibits
+def drop_slides(prs, slides):
+    sld = prs.slides._sldIdLst
+    for s in slides:
+        for sid in list(sld):
+            if prs.part.related_part(sid.get(qn("r:id"))) is s.part:
+                prs.part.drop_rel(sid.get(qn("r:id")))
+                sld.remove(sid)
+
+
+def do_exhibits(prs, ctx, events):
+    from pptx.util import Emu, Pt
+    from exhibit import add_media_table, is_exhibit_slide
+    slides = [s for s in prs.slides if is_exhibit_slide(s, label_of, tables)]
+    if len(events) > len(slides):
+        note(f"[온사 기획전] 기획전 {len(events)}개 > 슬라이드 {len(slides)}장 → 앞에서부터 {len(slides)}개만 생성")
+    for s, ev in zip(slides, events):
+        df = ctx.r(ctx.cur_lbl, 구분="기획전", 세부=ev["세부"])
+        if "기획전 구분" in ev:
+            df = df[df["기획전 구분"] == ev["기획전 구분"]]
+        pics = [sh for sh in s.shapes if sh.shape_type == 13]
+        wide = max(pics, key=lambda p: p.width) if pics else None
+        left, top, width = (wide.left, wide.top, wide.width) if wide else (Emu(609600), Emu(5300000), Emu(11000000))
+        for p in pics:
+            if p is not wide:
+                tb = s.shapes.add_textbox(Emu(609600), Emu(2600000), p.width, Emu(300000))
+                tb.text_frame.text = "[소재별 DATA 삽입 예정]"
+                tb.text_frame.paragraphs[0].runs[0].font.size = Pt(12)
+                tb.text_frame.paragraphs[0].runs[0].font.color.rgb = __import__("pptx").dml.color.RGBColor(0x99, 0x99, 0x99)
+            p._element.getparent().remove(p._element)
+        gf, rows = add_media_table(s, df, left, top, width)
+        # 표가 슬라이드 아래로 넘치면 위로 당김
+        bottom = prs.slide_height - Emu(250000)
+        if gf.top + gf.height > bottom:
+            gf.top = max(Emu(2000000), bottom - gf.height)
+        apply_texts(s, {k: v for k, v in ev.items() if k in ("title", "bullets")})
+    drop_slides(prs, slides[len(events):])
+
+
 # ================================================================ main
 def classify(slide):
     lab = label_of(slide)
@@ -586,6 +632,7 @@ def main():
     ap.add_argument("--texts")
     ap.add_argument("--yoy")
     ap.add_argument("--drop-care", action="store_true", help="케어프로모션 섹션 슬라이드 삭제")
+    ap.add_argument("--events", help="온사 기획전 슬라이드 설정 JSON (exhibit.py 참고)")
     a = ap.parse_args()
 
     ctx = Ctx(a.raw, a.year, a.month)
@@ -602,7 +649,7 @@ def main():
         elif k == "yoy":
             do_yoy(s, ctx, yoy)
         elif k == "target":
-            do_target(s, ctx)
+            do_target(s, ctx, (yoy or {}).get("bm_ytd"))
         elif k == "agenda_mom":
             do_agenda_mom(s, ctx)
         elif k == "agenda_detail":
@@ -626,6 +673,8 @@ def main():
         if spec:
             apply_texts(s, spec)
 
+    if a.events:
+        do_exhibits(prs, ctx, json.load(open(a.events, encoding="utf-8")))
     update_labels(prs, ctx)
 
     if a.drop_care:
