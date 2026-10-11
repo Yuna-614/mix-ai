@@ -172,7 +172,8 @@ BM_GROUPS = OrderedDict([
     ("브랜드검색", dict(세부="브랜드검색")),
     ("리테인", dict(세부="리테인")),
     ("서비스", dict(아젠다=["클리닝 서비스", "케어워런티"])),
-    ("케어프로모션", dict(세부=["케어프로모션", "케어프로모션_우수"])),
+    ("케어프로모션", dict(세부="케어프로모션")),
+    ("케어프로모션_우수", dict(세부="케어프로모션_우수")),
     ("리뷰계정", dict(세부="리뷰계정")),
 ])
 
@@ -189,7 +190,7 @@ def do_agenda_mom(s, ctx):
     t = tables(s)[0]
     for i in range(1, len(t.rows), 3):
         name = cell_text(t.cell(i, 0)).strip("*")
-        key = next((k for k in BM_GROUPS if k in name), None)
+        key = name if name in BM_GROUPS else next((k for k in BM_GROUPS if k in name), None)
         if not key:
             continue
         three_rows(t, i, bm_group(ctx, ctx.cur_lbl, key), bm_group(ctx, ctx.prev_lbl, key), ctx, 2, 1)
@@ -205,7 +206,8 @@ def do_agenda_detail(s, ctx):
         "제품인지": dict(세부="리테인", 아젠다="제품인지"),
         "인플루언서": dict(세부="리테인", 아젠다="인플루언서"),
         "클리닝 서비스": dict(아젠다="클리닝 서비스"),
-        "케어프로모션": dict(세부=["케어프로모션", "케어프로모션_우수"]),
+        "케어프로모션": dict(세부="케어프로모션"),
+        "케어프로모션_우수": dict(세부="케어프로모션_우수"),
         "케어워런티": dict(아젠다="케어워런티"),
         "롯데백화점인천": dict(아젠다="롯데백화점인천"),
         "콘텐츠 끌어오기": dict(세부="리뷰계정", 아젠다="콘텐츠 끌어오기"),
@@ -226,7 +228,7 @@ def do_agenda_detail(s, ctx):
             d = D.agg(ctx.r(lbl, 구분="BM", **item[c1]))
             listed.append(d)
         elif c0 == "합계":
-            d = D.add(*listed)
+            d = ctx.bm(lbl)  # 표에 없는 잔여 아젠다(예: 비용 0 전환) 포함 BM 전체
         elif c0 in subtotal and c1 in ("", "*"):
             if c0 == "리테인":
                 d = D.add(*[D.agg(ctx.r(lbl, 구분="BM", **item[k])) for k in ("검색광고", "제품인지", "인플루언서")])
@@ -676,6 +678,8 @@ def main():
     if a.events:
         do_exhibits(prs, ctx, json.load(open(a.events, encoding="utf-8")))
     update_labels(prs, ctx)
+    from compare import fix_all
+    fix_all(prs)
 
     if a.drop_care:
         sld = prs.slides._sldIdLst

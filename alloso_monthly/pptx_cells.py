@@ -69,13 +69,13 @@ def _decimals(s):
     return len(m.group(1)) if m else 0
 
 
-def fmt_value(v, is_rate, old):
+def fmt_value(v, is_rate, old, name=""):
     """old(기존 셀 텍스트)의 스타일을 따라 값 v 를 문자열로."""
     old = old.strip()
     if v is None:
         return "-"
     if is_rate:
-        dec = _decimals(old) if "%" in old else 2
+        dec = _decimals(old) if "%" in old else (0 if name.startswith("ROAS") else 2)
         return f"{rnd(v * 100, dec):.{dec}f}%"
     if "원" in old:
         return f" {rnd(v):,.0f}원 "
@@ -100,6 +100,8 @@ def fmt_cmp(cur, prev, is_rate, old):
         diff = ((cur or 0) / prev - 1) * 100
         suffix = "%"
     dec = 0 if suffix == "" else 2
+    if rnd(abs(diff), dec) == 0:
+        return (f"{0:.{dec}f}{suffix}", "000000")  # 반올림 시 0 → 화살표 없이 검정
     arrow = "▲" if diff >= 0 else "▼"
     color = UP_COLOR if diff > 0 else (DOWN_COLOR if diff < 0 else "000000")
     num = f"{rnd(abs(diff), dec):,.{dec}f}"
@@ -125,7 +127,7 @@ def fill_row(table, r, d, hdr, start, metric, is_rate, skip_blank=True):
             v = metric(d, name)
         except KeyError:
             continue
-        set_cell(cell, fmt_value(v, is_rate(name), cell.text))
+        set_cell(cell, fmt_value(v, is_rate(name), cell.text, name))
 
 
 def fill_cmp(table, r, cur, prev, hdr, start, metric, is_rate, skip_blank=True):
