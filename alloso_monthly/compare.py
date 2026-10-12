@@ -34,6 +34,33 @@ def _header(t):
     return h
 
 
+BASE = {"노출수": "imp", "노출": "imp", "클릭수": "clk", "클릭": "clk", "광고비": "cost", "비용": "cost",
+        "조회수": "view", "동영상 조회": "view", "전환수": "conv", "구매전환": "conv",
+        "매출": "rev", "전환매출액": "rev", "장바구니": "cart", "장바구니매출": "cartrev", "장바구니전환매출액": "cartrev"}
+
+
+def _row_base(t, r, h):
+    """행의 원천 합계값(노출·클릭·광고비…)을 읽어 dict 로. 파생지표를 반올림 전 값으로 다시 계산하기 위함"""
+    d = {}
+    for c, name in enumerate(h):
+        k = BASE.get(name.replace(" ", "") if name.replace(" ", "") in BASE else name)
+        if k and k not in d:
+            v = _num(cell_text(t.cell(r, c)), False)
+            if v is not None:
+                d[k] = v
+    return d
+
+
+def _exact(d, name, rate):
+    need = {"CTR": ("clk", "imp"), "CPC": ("cost", "clk"), "CPM": ("cost", "imp"), "CPV": ("cost", "view"),
+            "CVR": ("conv", "clk"), "객단가": ("rev", "conv"), "ROAS": ("rev", "cost"), "CPA": ("cost", "conv")}
+    key = next((k for k in need if name.replace(" ", "").startswith(k)), None)
+    if key is None or not all(x in d for x in need[key]):
+        return "skip"
+    full = {k: d.get(k, 0.0) for k in D.SUM_KEYS}
+    return D.metric(full, name)
+
+
 def fix_table(t):
     h = _header(t)
     if not h or h[0] in SKIP_HEAD:
@@ -58,10 +85,15 @@ def fix_table(t):
                 rate = False
             a = _num(cell_text(t.cell(r - 1, c)), rate)
             b = _num(cell_text(t.cell(r - 2, c)), rate)
-            broken = old.startswith("#") or re.fullmatch(r"[▲▼][+-]?0+", old) is not None
+            ea, eb = _exact(_row_base(t, r - 1, h), name, rate), _exact(_row_base(t, r - 2, h), name, rate)
+            if ea != "skip" and eb != "skip":
+                a, b = ea, eb  # 반올림 전 값
+            shown_zero = re.fullmatch(r"[▲▼][+-]?0(\.0+)?(%P|%)?", old) is not None
+            broken = old.startswith("#") or re.fullmatch(r"[▲▼][+-]?0+", old) is not None or \
+                (shown_zero and a is not None and b is not None and abs(a - b) > 1e-9)
             if a is None and b is None:
                 txt, color = "-", "000000"
-            elif not rate and not b:
+            elif not rate and (not b or a is None):
                 txt, color = "-", "000000"  # 전월 0 → 신규
             elif broken or (a is not None and b is not None and
                             ((a > b and old.startswith("▼")) or (a < b and old.startswith("▲")))):
