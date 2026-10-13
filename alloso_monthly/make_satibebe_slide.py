@@ -49,17 +49,19 @@ img.line.width = Pt(0.75)
 y2 = img.top + img.height + M(130000)
 label("▶ 리뷰계정 사티베베 솔업영상 유튜브 인스트림 성과", M(338137), y2, M(5500000))
 
-cols = ["캠페인", "노출", "조회수", "조회율", "참여수", "참여율", "클릭", "비용", "CPM", "CPV", "참여당 비용"]
+# 구글 애즈 열 이름 기준 (최적화 점수 7.4%는 성과 지표가 아니라 제외)
+cols = ["캠페인", "노출수", "TrueView 조회수", "상호작용 수", "상호작용 발생률", "클릭수", "비용",
+        "평균 CPM", "TrueView 평균 CPV", "평균 비용", "CTR"]
 imp, view, eng, clk, cost = 7448, 307, 621, 0, 20039
-vals = ["BM_리뷰계정_유튜브_노출_26.10_사티베베_솔업영상", f"{imp:,}", f"{view:,}", f"{view / imp:.2%}",
-        f"{eng:,}", f"{eng / imp:.2%}", f"{clk:,}", f"{cost:,}", f"{round(cost / imp * 1000):,}",
-        f"{round(cost / view):,}", f"{round(cost / eng):,}"]
+vals = ["BM_리뷰계정_유튜브_노출_26.10_사티베베_솔업영상", f"{imp:,}", f"{view:,}", f"{eng:,} (참여수)",
+        f"{eng / imp:.2%}", f"{clk:,}", f"₩{cost:,}", f"₩{round(cost / imp * 1000):,}",
+        f"₩{round(cost / view):,}", f"₩{round(cost / eng):,}", f"{clk / imp:.2%}"]
 w = M(11350000)
 gf = s.shapes.add_table(2, len(cols), M(420000), y2 + M(290000), w, M(185000) * 2)
 t = gf.table
 t._tbl.tblPr.set("firstRow", "0")
 t._tbl.tblPr.set("bandRow", "0")
-first = int(w * 0.30)
+first = int(w * 0.27)
 rest = (w - first) // (len(cols) - 1)
 t.columns[0].width = first
 for c in range(1, len(cols)):
