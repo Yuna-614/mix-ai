@@ -6,6 +6,7 @@
   python3 scripts/team_ws.py upsert tasks.json    # 중복이면 건너뛰거나 세부 내용만 추가, 새 업무면 등록
 
 비밀번호는 환경변수 TEAM_WS_PASSWORD 에서만 읽고 출력하지 않는다.
+로그인 아이디는 환경변수 TEAM_WS_MEMBER (기본값 yoonseo).
 add: 같은 진행일(scheduledDate)에 같은 제목(공백·대소문자 무시)의 업무가 있으면 건너뛴다.
 upsert: matchId(TASK-xxxx)를 주면 그 업무로, 없으면 진행일 ±3일 안의 미완료 내 업무(완료 업무는 같은 날만) 중 제목이 비슷하면 같은 업무로 본다.
   - 새 세부 내용(description)이 있으면 기존 설명 끝에 "[추가 날짜]"로 덧붙인다(내가 만든 업무만).
@@ -20,12 +21,13 @@ import sys
 import urllib.request
 
 BASE = "https://team-workspace-msju.vercel.app"
+MEMBER = os.environ.get("TEAM_WS_MEMBER", "yoonseo")
 
 
 def opener():
     jar = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-    body = json.dumps({"memberId": "yoonseo", "password": os.environ["TEAM_WS_PASSWORD"], "remember": True}).encode()
+    body = json.dumps({"memberId": MEMBER, "password": os.environ["TEAM_WS_PASSWORD"], "remember": True}).encode()
     req = urllib.request.Request(f"{BASE}/api/auth", data=body, headers={"Content-Type": "application/json"})
     op.open(req, timeout=30).read()
     return op
@@ -78,7 +80,7 @@ def find_match(tasks, it):
     for t in tasks:
         if t.get("archived"):
             continue
-        if "yoonseo" not in (t.get("owner"), t.get("assignee1"), t.get("assignee2")):
+        if MEMBER not in (t.get("owner"), t.get("assignee1"), t.get("assignee2")):
             continue
         gap = days_apart(t.get("scheduledDate") or t.get("due"), date)
         if t["status"] == "done" and gap != 0:
@@ -119,7 +121,7 @@ def upsert_tasks(op, items):
         if not detail or norm(detail) in norm(current):
             print("SKIP", match["taskId"], match["title"], "(중복)")
             continue
-        if match.get("owner") != "yoonseo":
+        if match.get("owner") != MEMBER:
             print("SKIP", match["taskId"], match["title"], "(다른 사람 업무라 세부 내용 추가 안 함)")
             continue
         new_desc = (current + "\n\n" if current else "") + f"[추가 {today}] {detail}"
