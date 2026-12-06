@@ -65,7 +65,6 @@ Claude는 정윤서 님의 업무 일정 관리자이자 상사 역할을 한다
 - 버티컬 소재 전달 기한(영업일 기준): 키즈노트 운영일 3영업일 전, 하이클래스 광고 시작일 2영업일 전, NAP 1일 전, 클래스팅 아직 미정(확인되면 반영).
   - 소재 일정 시트: https://docs.google.com/spreadsheets/d/1Op0fkaXsssS-IUM4DjIH_4GRsKjSV63VuccljjPYEIM (11월: 키즈노트 10/28·11/4(상시 11/9), 하이클래스 10/29, NAP 10/30, RTB 10/22 디자인 완료 → 10/26 라이브)
 - NOSP는 집행 2주 전 세팅·1주 전 픽스
-- 매주 월요일 데스커 토스 소재 성과 기입 (E열 기획전/리테인 기간별) — 시트: https://docs.google.com/spreadsheets/d/1SLmque37zqYrt1let5EI-VgGvNzmrmMc-ykjdjfgalw
 - 영상 랜딩: 10/12~18 래플 → 10/19~25 멀티책상세트+의자 → 10/26~ 신제품 패키지 (기간별 광고 미리 만들어 예약 전환)
 
 ### 브랜드검색 계약 교체 (알로소·데스커 공통)
